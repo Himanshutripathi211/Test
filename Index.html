@@ -1,1 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Stress & Coping Style Assessment</title>
 
+<style>
+:root {
+  --low-color: #22C55E;
+  --medium-color: #EAB308;
+  --high-color: #EF4444;
+  --bg: #F9FAFB;
+  --card: #FFFFFF;
+}
+
+body {
+  font-family: Arial, sans-serif;
+  background: var(--bg);
+  margin: 0;
+  padding: 20px;
+}
+
+.container {
+  max-width: 800px;
+  margin: auto;
+  background: var(--card);
+  padding: 30px;
+  border-radius: 12px;
+}
+
+h1, h2 {
+  text-align: center;
+}
+
+.question {
+  margin-bottom: 20px;
+}
+
+.options label {
+  margin-right: 10px;
+  cursor: pointer;
+}
+
+button {
+  padding: 12px 20px;
+  border: none;
+  background: #2563EB;
+  color: white;
+  border-radius: 8px;
+  cursor: pointer;
+  display: block;
+  margin: 20px auto;
+}
+
+.result {
+  margin-top: 30px;
+  padding: 20px;
+  border-radius: 10px;
+  color: white;
+  text-align: center;
+}
+
+.bg-low { background: var(--low-color); }
+.bg-medium { background: var(--medium-color); }
+.bg-high { background: var(--high-color); }
+</style>
+</head>
+
+<body>
+
+<div class="container">
+  <h1>Stress & Coping Style Assessment</h1>
+  <p style="text-align:center;">Rate each statement from 1 (Disagree) to 5 (Agree)</p>
+
+  <form id="form"></form>
+
+  <button onclick="calculate()">Submit</button>
+
+  <div id="result"></div>
+</div>
+
+<script>
+const sections = [
+  {
+    title: "Emotional Response",
+    questions: [
+      "I feel overwhelmed when facing multiple responsibilities.",
+      "I get irritated easily under pressure.",
+      "I feel anxious before important events.",
+      "I struggle to stay calm in difficult situations.",
+      "I overthink problems frequently."
+    ]
+  },
+  {
+    title: "Problem-Solving",
+    questions: [
+      "I try to find solutions instead of worrying too much.",
+      "I stay focused even when stressed.",
+      "I break problems into smaller parts to solve them.",
+      "I remain confident during challenges.",
+      "I handle unexpected situations well."
+    ]
+  },
+  {
+    title: "Coping Mechanisms",
+    questions: [
+      "I take breaks to relax when stressed.",
+      "I talk to someone when I feel pressured.",
+      "I engage in hobbies to reduce stress.",
+      "I maintain a healthy routine during stress.",
+      "I use positive thinking to handle stress."
+    ]
+  },
+  {
+    title: "Stress Triggers",
+    questions: [
+      "Deadlines make me feel stressed.",
+      "Too much workload affects me.",
+      "Conflicts stress me out.",
+      "Uncertainty makes me anxious.",
+      "Lack of control increases my stress."
+    ]
+  }
+];
+
+const form = document.getElementById("form");
+
+sections.forEach((sec, si) => {
+  let secDiv = document.createElement("div");
+  secDiv.innerHTML = `<h2>${sec.title}</h2>`;
+
+  sec.questions.forEach((q, qi) => {
+    let div = document.createElement("div");
+    div.className = "question";
+
+    let options = "";
+    for (let i = 1; i <= 5; i++) {
+      options += `<label>
+        <input type="radio" name="q${si}_${qi}" value="${i}"> ${i}
+      </label>`;
+    }
+
+    div.innerHTML = `<p>${q}</p><div class="options">${options}</div>`;
+    secDiv.appendChild(div);
+  });
+
+  form.appendChild(secDiv);
+});
+
+function interpret(score) {
+  if (score <= 40) return {text: "Low Stress", class: "bg-low"};
+  if (score <= 70) return {text: "Moderate Stress", class: "bg-medium"};
+  return {text: "High Stress", class: "bg-high"};
+}
+
+function calculate() {
+  let total = 0;
+  let unanswered = false;
+
+  sections.forEach((sec, si) => {
+    sec.questions.forEach((q, qi) => {
+      let val = document.querySelector(`input[name="q${si}_${qi}"]:checked`);
+      if (!val) unanswered = true;
+      else total += parseInt(val.value);
+    });
+  });
+
+  if (unanswered) {
+    alert("Please answer all questions!");
+    return;
+  }
+
+  let result = interpret(total);
+
+  let suggestion = "";
+  if (total > 70) {
+    suggestion = "<p>Tip: Try meditation, exercise, or better time management.</p>";
+  }
+
+  document.getElementById("result").innerHTML = `
+    <div class="result ${result.class}">
+      <h2>${result.text}</h2>
+      <p>Total Score: ${total}</p>
+      ${suggestion}
+    </div>
+  `;
+}
+</script>
+
+</body>
+</html>
